@@ -1,0 +1,13 @@
+{% extends "public.html" %}
+{% block title %}Log in - AgriSathi{% endblock %}
+{% block content %}
+<div class="authbox">
+  <h1 style="font-size:1.8rem">Log in</h1>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div class="field"><label for="email">Email (this is your ID)</label><input id="email" type="email" name="email" required autofocus></div>
+    <div class="field"><label for="pw">Password</label><input id="pw" type="password" name="password" required></div>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <p class="mt small muted">New to AgriSathi? <a href="{{ url_for('register') }}">Create an account</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "public.html" %}
+{% block title %}AgriSathi - know what your field needs{% endblock %}
+{% block content %}
+<section class="hero"><div class="hero-in">
+  <div>
+    <h1>Know when your field is thirsty and what ails your crop.</h1>
+    <p>AgriSathi reads soil moisture and switches the pump for you, looks at photos of sick plants, and puts you in touch with verified agriculture experts and shops near you.</p>
+    <div class="cta"><a class="btn gold" href="{{ url_for('register') }}">Create a free account</a><a class="btn ghost" href="{{ url_for('login') }}">Log in</a></div>
+  </div>
+  <div class="gauge-card" aria-label="Example of the live irrigation card">
+    <h3>Field 1, tomato</h3><div class="small muted">Example reading</div>
+    <div class="ring" style="--p:41"><span>41%</span></div>
+    <div class="band"><b></b></div>
+    <div class="small muted">Target band 55 to 75 percent</div>
+    <p class="mt" style="margin-bottom:0"><span class="pump"><span class="dot on"></span>Pump on: soil is below the band</span></p>
+  </div>
+</div></section>
+
+<section class="sec">
+  <h2>Four things a small farm needs every week</h2>
+  <div class="feats">
+    <div><h3>Watering that follows the soil</h3><p>An ESP32 with a soil sensor reports moisture. The pump starts when the soil drops below the band for your crop and stops when it is back in range.</p></div>
+    <div><h3>Crop Doctor</h3><p>Upload a clear photo of a leaf. You get possible causes, what to watch for and safe next steps, never a dosage and never a guarantee.</p></div>
+    <div><h3>Experts you can book</h3><p>Send your case to a verified agronomist or plant pathologist. They see your photo and history and write back a recommendation.</p></div>
+    <div><h3>Shops and experts on a map</h3><p>Find verified input shops and experts nearby, with distance, phone number and directions.</p></div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <h2>How one problem is followed from start to finish</h2>
+  <ol class="flow"><li>Photo</li><li>Preliminary AI advice</li><li>Expert consultation</li><li>Find the right shop</li><li>Report the result</li></ol>
+  <p class="mt muted">Every step is stored under one case ID, for example AS-2026-00012, so the farmer, the expert and the admin see the same story.</p>
+</section>
+{% endblock %}

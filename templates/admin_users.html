@@ -1,0 +1,11 @@
+{% extends "app.html" %}
+{% block title %}Users - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Users</h1></div>
+<div class="panel tablewrap"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Verified</th><th>Active</th><th></th></tr>
+{% for u in rows %}<tr><td>{{ u.full_name }}{% if u.is_demo %} <span class="badge warn">demo</span>{% endif %}</td><td>{{ u.email }}</td><td>{{ u.role }}</td>
+<td>{% if u.role in ('expert','supplier') %}<span class="badge {{ 'ok' if u.is_verified else 'warn' }}">{{ 'verified' if u.is_verified else 'pending' }}</span>{% else %}-{% endif %}</td>
+<td>{{ 'yes' if u.is_active else 'disabled' }}</td>
+<td>{% if u.role in ('expert','supplier') %}<form class="inline" method="post" action="{{ url_for('admin_verify', uid=u.id, action='revoke' if u.is_verified else 'approve') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn ghost sm">{{ 'Revoke' if u.is_verified else 'Approve' }}</button></form>{% endif %}
+{% if u.id != user.id %}<form class="inline" method="post" action="{{ url_for('admin_toggle', uid=u.id) }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn danger sm">{{ 'Disable' if u.is_active else 'Enable' }}</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

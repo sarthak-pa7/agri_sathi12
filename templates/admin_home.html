@@ -1,0 +1,27 @@
+{% extends "app.html" %}
+{% block title %}Admin - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Overview</h1></div>
+<div class="grid3" style="margin-bottom:1.2rem">
+  <div class="stat leaf"><b>{{ s.farmers }}</b><span>Farmers</span></div>
+  <div class="stat leaf"><b>{{ s.experts }}</b><span>Verified experts</span></div>
+  <div class="stat leaf"><b>{{ s.suppliers }}</b><span>Verified shops</span></div>
+  <div class="stat"><b>{{ s.pending }}</b><span>Waiting for verification</span></div>
+  <div class="stat water"><b>{{ s.cases }}</b><span>Crop cases</span></div>
+  <div class="stat water"><b>{{ s.appts }}</b><span>Appointments</span></div>
+  <div class="stat water"><b>{{ s.devices }}</b><span>Irrigation devices</span></div>
+</div>
+<div class="panel"><h2>Verify professionals and shops</h2>
+<div class="notice">Check the licence or registration number against the issuing authority's records before approving. Approving makes the account visible to farmers.</div>
+{% if pend %}<div class="tablewrap"><table><tr><th>Name</th><th>Type</th><th>Licence no.</th><th>Contact</th><th></th></tr>
+{% for u in pend %}<tr><td>{{ u.shop_name or u.full_name }}<br><span class="small muted">{{ u.full_name if u.shop_name }}</span></td><td>{{ u.role }}{% if u.specialty %}, {{ u.specialty }}{% endif %}</td><td class="mono">{{ u.el or u.sl }}</td><td>{{ u.email }}<br>{{ u.phone }}</td>
+<td><form class="inline" method="post" action="{{ url_for('admin_verify', uid=u.id, action='approve') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn sm">Approve</button></form></td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">Nothing is waiting for review.</div>{% endif %}</div>
+<div class="grid2">
+  <div class="panel"><h2>Appointments by status</h2>{% if appt_stats %}<table>{% for r in appt_stats %}<tr><td>{{ r.status }}</td><td class="right"><b>{{ r.c }}</b></td></tr>{% endfor %}</table>{% else %}<p class="muted">No data yet.</p>{% endif %}</div>
+  <div class="panel"><h2>Reported crop outcomes</h2>{% if outcome_stats %}<table>{% for r in outcome_stats %}<tr><td>{{ OUTCOMES[r.outcome] }}</td><td class="right"><b>{{ r.c }}</b></td></tr>{% endfor %}</table>{% else %}<p class="muted">No outcomes reported yet.</p>{% endif %}
+  <p class="small muted">An outcome does not prove that a product caused it. Review the case before drawing any conclusion.</p></div>
+</div>
+<div class="panel"><h2>Most common AI suggestions</h2>{% if top %}<table>{% for n, c in top %}<tr><td>{{ n }}</td><td class="right"><b>{{ c }}</b></td></tr>{% endfor %}</table>{% else %}<p class="muted">No analysed cases yet.</p>{% endif %}
+<p class="small muted">These are unconfirmed AI guesses, not diagnoses.</p></div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "app.html" %}
+{% block title %}Records - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Cases and appointments</h1></div>
+<div class="panel"><h2>Crop cases</h2>{% if cases %}<div class="tablewrap"><table><tr><th>Case</th><th>Farmer</th><th>Crop</th><th>Status</th><th>Outcome</th><th>Opened</th></tr>
+{% for c in cases %}<tr><td><a class="casecode" href="{{ url_for('case_detail', cid=c.id) }}">{{ c.case_code }}</a></td><td>{{ c.farmer_name }}</td><td>{{ c.crop }}</td><td>{{ c.status.replace('_',' ') }}</td><td>{{ OUTCOMES.get(c.outcome, '-') }}</td><td>{{ c.created_at|when }}</td></tr>{% endfor %}</table></div>{% else %}<div class="empty">No cases yet.</div>{% endif %}</div>
+<div class="panel"><h2>Appointments</h2>{% if appts %}<div class="tablewrap"><table><tr><th>Case</th><th>Farmer</th><th>Expert</th><th>Status</th><th>Requested</th></tr>
+{% for a in appts %}<tr><td class="mono">{{ a.case_code }}</td><td>{{ a.farmer_name }}</td><td>{{ a.expert_name }}</td><td>{{ a.status }}</td><td>{{ a.created_at|when }}</td></tr>{% endfor %}</table></div>{% else %}<div class="empty">No appointments yet.</div>{% endif %}</div>
+{% endblock %}

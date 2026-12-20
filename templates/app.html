@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% set NAV = {
+ 'farmer': [('farmer_home','Home',[]),('case_new','Crop Doctor',[]),('cases','My cases',['case_detail']),('irrigation','Irrigation',[]),('experts','Find experts',[]),('appointments','Appointments',[]),('shops','Shops and products',[]),('map_page','Nearby map',[]),('knowledge','Knowledge hub',[])],
+ 'expert': [('expert_home','Home',[]),('appointments','Appointments',['case_detail']),('map_page','Nearby map',[]),('knowledge','Knowledge hub',[])],
+ 'supplier': [('supplier_home','My shop',[]),('map_page','Nearby map',[]),('knowledge','Knowledge hub',[])],
+ 'admin': [('admin_home','Overview',[]),('admin_users','Users',[]),('admin_records','Cases and appointments',['case_detail']),('admin_logs','Audit log',[]),('map_page','Map',[])]} %}
+{% block body %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="{{ url_for('dashboard') }}"><i></i>AgriSathi</a>
+    {% for ep, label, alts in NAV[user.role] %}
+      <a class="nav {{ 'on' if request.endpoint == ep or request.endpoint in alts }}" href="{{ url_for(ep) }}">{{ label }}</a>
+    {% endfor %}
+    <div class="who">{{ user.full_name }}<br><span style="opacity:.75">{{ user.role|capitalize }}{% if user.role in ('expert','supplier') %}{{ ', verified' if user.is_verified else ', awaiting verification' }}{% endif %}</span><br><a href="{{ url_for('logout') }}">Log out</a></div>
+  </aside>
+  <div>
+    {% include "_flash.html" %}
+    <main class="main">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% endblock %}

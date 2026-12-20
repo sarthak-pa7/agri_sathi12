@@ -1,0 +1,7 @@
+{% extends "app.html" %}
+{% block title %}Audit log - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Audit log</h1></div>
+<div class="panel tablewrap"><table><tr><th>When</th><th>User</th><th>Action</th><th>Detail</th></tr>
+{% for r in rows %}<tr><td>{{ r.created_at|when }}</td><td>{{ r.email or '-' }}</td><td>{{ r.action }}</td><td>{{ r.detail or '' }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

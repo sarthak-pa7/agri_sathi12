@@ -1,0 +1,16 @@
+{% extends "app.html" %}
+{% block title %}Appointments - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Appointments</h1></div>
+<div class="panel">{% if rows %}<div class="tablewrap"><table>
+  <tr><th>Case</th><th>Crop</th><th>{{ 'Expert' if user.role=='farmer' else 'Farmer' }}</th><th>Requested</th><th>Status</th><th></th></tr>
+  {% for a in rows %}<tr>
+    <td><a class="casecode" href="{{ url_for('case_detail', cid=a.case_id) }}">{{ a.case_code }}</a></td><td>{{ a.crop }}</td>
+    <td>{% if user.role=='farmer' %}{{ a.expert_name }}<br><span class="small muted">{{ a.specialty }}</span>{% else %}{{ a.farmer_name }}<br><span class="small muted">{{ a.farmer_phone }}</span>{% endif %}</td>
+    <td>{{ a.created_at|when }}</td>
+    <td><span class="badge {{ 'ok' if a.status in ('accepted','completed') else 'bad' if a.status=='rejected' else 'warn' }}">{{ a.status }}</span></td>
+    <td>{% if user.role=='expert' and a.status=='pending' %}
+      <form class="inline" method="post" action="{{ url_for('appt_respond', aid=a.id) }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn sm" name="action" value="accept">Accept</button> <button class="btn danger sm" name="action" value="reject">Decline</button></form>
+      {% else %}<a href="{{ url_for('case_detail', cid=a.case_id) }}">Open</a>{% endif %}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">Nothing here yet.{% if user.role=='farmer' %} Open a case and ask an expert to look at it.{% endif %}</div>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "app.html" %}
+{% block title %}Crop Doctor - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Crop Doctor</h1></div>
+<div class="grid2">
+<form class="panel" method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf }}">
+  <div class="field"><label for="crop">Which crop is it?</label><select id="crop" name="crop" required><option value="">Choose a crop</option>{% for c in CROPS %}<option>{{ c }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="photo">Photo of the affected leaf or plant</label><input id="photo" type="file" name="photo" accept="image/*" required><div class="hint">.jpg, .png or .webp, up to 6 MB</div></div>
+  <div class="field"><label for="d">What have you noticed?</label><textarea id="d" name="description" placeholder="Example: brown spots started on lower leaves 4 days ago and are spreading after rain."></textarea></div>
+  <button class="btn" type="submit">Upload and analyse</button>
+  <p class="hint mt">Analysis takes a few seconds. You need an internet connection.</p>
+</form>
+<div class="panel"><h2>For a clearer answer</h2><ul class="clean">
+  <li>Take the photo in daylight, not in shade or with a flash.</li>
+  <li>Fill the frame with one leaf, with some healthy tissue visible beside the damage.</li>
+  <li>Take another photo of the underside of the leaf if you can, and make a second case.</li>
+  <li>Say how long it has been happening and what changed: rain, new fertiliser, a new field.</li></ul>
+  <div class="notice" style="margin:0">The result is preliminary advice from an AI. It can be wrong. For anything serious, book a verified expert from the case page.</div></div>
+</div>
+{% endblock %}

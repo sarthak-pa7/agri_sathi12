@@ -1,0 +1,22 @@
+{% extends "app.html" %}
+{% block title %}Home - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Hello, {{ user.full_name.split()[0] }}</h1><a class="btn gold" href="{{ url_for('case_new') }}">Check a sick plant</a></div>
+<div class="grid3" style="margin-bottom:1.2rem">
+  <div class="stat leaf"><b>{{ stats.open }}</b><span>Open crop cases</span></div>
+  <div class="stat"><b>{{ stats.appts }}</b><span>Active expert requests</span></div>
+  <div class="stat water"><b>{% if last %}{{ '%.0f' % last.moisture }}%{% else %}-{% endif %}</b><span>Soil moisture{% if dev %}, pump {{ 'on' if dev.pump_on else 'off' }}{% endif %}</span></div>
+</div>
+<div class="grid2">
+  <div class="panel"><h2>Recent cases</h2>
+    {% if cases %}<div class="tablewrap"><table>{% for c in cases %}
+      <tr><td><a href="{{ url_for('case_detail', cid=c.id) }}" class="casecode">{{ c.case_code }}</a></td><td>{{ c.crop }}</td><td>{{ c.created_at|when }}</td>
+      <td><span class="badge {{ 'ok' if c.status=='closed' else 'warn' if c.status=='with_expert' else '' }}">{{ c.status.replace('_',' ') }}</span></td></tr>{% endfor %}</table></div>
+    {% else %}<div class="empty">No cases yet. Upload a photo of a leaf to start one.</div>{% endif %}
+  </div>
+  <div class="panel"><h2>Irrigation</h2>
+    {% if dev %}<p><b>{{ dev.name }}</b>, {{ dev.crop }}. Last reading {{ dev.last_seen|when }}.</p><a class="btn ghost" href="{{ url_for('irrigation') }}">Open the dashboard</a>
+    {% else %}<div class="empty">No device set up yet.<br><a href="{{ url_for('irrigation') }}">Set up your field</a></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

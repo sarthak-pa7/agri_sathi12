@@ -1,0 +1,11 @@
+{% extends "app.html" %}
+{% block title %}Find experts - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Verified experts</h1></div>
+<div class="notice">To book one, open a crop case and use "Ask an expert". The expert then sees your photo and notes.</div>
+{% if rows %}<div class="listing">{% for e in rows %}<article>
+  <h3>{{ e.full_name }}</h3><span class="badge ok">Verified</span> <span class="badge">{{ e.specialty }}</span>
+  <p class="small mt">{{ e.bio or 'No bio added.' }}</p>
+  <p class="small muted" style="margin:0">{{ e.address }}<br>{{ e.phone }}</p></article>{% endfor %}</div>
+{% else %}<div class="empty">No verified experts yet. They appear after an admin approves their registration.</div>{% endif %}
+{% endblock %}

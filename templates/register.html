@@ -1,0 +1,51 @@
+{% extends "public.html" %}
+{% block title %}Create account - AgriSathi{% endblock %}
+{% block content %}
+<div class="authbox wide">
+  <h1 style="font-size:1.8rem">Create your account</h1>
+  <form method="post"><input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div class="roles" role="radiogroup" aria-label="Account type">
+      <label><input type="radio" name="role" value="farmer" checked>I am a farmer</label>
+      <label><input type="radio" name="role" value="expert">Agriculture expert</label>
+      <label><input type="radio" name="role" value="supplier">Input shop or supplier</label>
+    </div>
+    <div class="row">
+      <div class="field"><label for="n">Full name</label><input id="n" name="full_name" required></div>
+      <div class="field"><label for="p">Phone</label><input id="p" name="phone" inputmode="tel"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="e">Email (your login ID)</label><input id="e" type="email" name="email" required></div>
+      <div class="field"><label for="pw">Password</label><input id="pw" type="password" name="password" minlength="8" required><div class="hint">At least 8 characters</div></div>
+    </div>
+
+    <div class="only show" data-role="farmer"><div class="row">
+      <div class="field"><label>Village or town</label><input name="village"></div>
+      <div class="field"><label>Main crop</label><select name="main_crop"><option value="">Choose</option>{% for c in CROPS %}<option>{{ c }}</option>{% endfor %}</select></div>
+    </div></div>
+
+    <div class="only" data-role="expert"><div class="row">
+      <div class="field"><label>Specialty</label><select name="specialty">{% for s in specialties %}<option>{{ s }}</option>{% endfor %}</select></div>
+    </div>
+      <div class="field"><label>Short bio</label><textarea name="bio" maxlength="400"></textarea></div></div>
+
+    <div class="only" data-role="supplier"><div class="row">
+      <div class="field"><label>Shop name</label><input name="shop_name"></div>
+      <div class="field"><label>Main category</label><select name="category">{% for s in shop_types %}<option>{{ s }}</option>{% endfor %}</select></div>
+    </div></div>
+
+    <div class="only" data-role="expert supplier">
+      <div class="row">
+        <div class="field"><label>Licence or registration number</label><input name="license_no"><div class="hint">An admin checks this before you appear to farmers.</div></div>
+        <div class="field"><label>Address</label><input name="address"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Latitude</label><input name="lat" inputmode="decimal"></div>
+        <div class="field"><label>Longitude</label><input name="lng" inputmode="decimal"></div>
+      </div>
+      <p><button type="button" class="btn ghost sm" data-locate>Use my current location</button> <span class="hint">Needed to show you on the map.</span></p>
+    </div>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p class="mt small muted">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

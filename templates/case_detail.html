@@ -1,0 +1,73 @@
+{% extends "app.html" %}
+{% block title %}{{ c.case_code }} - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="casecode">{{ c.case_code }}</span><h1 style="margin-top:.4rem">{{ c.crop }}</h1></div>
+  <div><span class="badge {{ 'ok' if c.status=='closed' else 'warn' if c.status=='with_expert' else '' }}">{{ c.status.replace('_',' ') }}</span>
+  {% if c.outcome %}<span class="badge ok">{{ OUTCOMES[c.outcome] }}</span>{% endif %}</div></div>
+
+<div class="grid2">
+  <div class="panel"><h2>The report</h2>
+    <img class="photo" src="{{ url_for('uploads', fname=c.photo) }}" alt="Photo uploaded for case {{ c.case_code }}">
+    <p class="mt"><b>Farmer:</b> {{ c.farmer_name }}{% if user.role != 'farmer' and c.farmer_phone %}, {{ c.farmer_phone }}{% endif %}<br><b>Opened:</b> {{ c.created_at|when }}</p>
+    <p>{{ c.description or 'No notes were added.' }}</p>
+  </div>
+
+  <div class="panel"><h2>Preliminary AI advice</h2>
+    {% if not ai %}<div class="empty">No analysis yet.</div>
+    {% elif ai.error %}<div class="notice bad">{{ ai.error }}</div>
+    {% elif ai.raw_text %}<p>{{ ai.raw_text }}</p>
+    {% elif ai.plant_visible == false %}<div class="notice">The AI could not see a plant clearly. Try a closer, brighter photo.</div>
+    {% else %}
+      {% if ai.crop_identified %}<p class="muted">Looks like: {{ ai.crop_identified }}</p>{% endif %}
+      {% for k in ai.possible_conditions or [] %}<div class="cond"><b>{{ k.name }}</b> <span class="badge water">{{ k.confidence }} confidence</span><br><span class="small">{{ k.why }}</span></div>{% endfor %}
+      {% if ai.visible_symptoms %}<h3>What it can see</h3><ul class="clean">{% for s in ai.visible_symptoms %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      {% if ai.preventive_steps %}<h3>To limit the spread</h3><ul class="clean">{% for s in ai.preventive_steps %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      {% if ai.safe_next_steps %}<h3>Safe next steps</h3><ul class="clean">{% for s in ai.safe_next_steps %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      {% if ai.see_expert %}<div class="notice"><b>Talk to an expert.</b> {{ ai.see_expert_reason }}</div>{% endif %}
+    {% endif %}
+    <p class="small muted">This is an AI estimate from one photo. It can be wrong and gives no medicine doses. Do not spray anything based on this alone.</p>
+    {% if user.role == 'farmer' %}<form method="post" action="{{ url_for('case_reanalyze', cid=c.id) }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn ghost sm">Run analysis again</button></form>{% endif %}
+  </div>
+</div>
+
+<div class="panel"><h2>Expert consultation</h2>
+  {% for a in appts %}
+    <div class="cond" style="border-color:var(--gold)">
+      <b>{{ a.expert_name }}</b> <span class="small muted">{{ a.specialty }}</span>
+      <span class="badge {{ 'ok' if a.status in ('accepted','completed') else 'bad' if a.status=='rejected' else 'warn' }}">{{ a.status }}</span>
+      {% if a.message %}<div class="small muted">Farmer's message: {{ a.message }}</div>{% endif %}
+      {% if a.expert_notes %}<p style="margin:.5rem 0 0"><b>Recommendation:</b><br>{{ a.expert_notes }}</p>{% endif %}
+      {% if user.role == 'expert' %}
+        {% if a.status == 'pending' %}
+          <form class="inline" method="post" action="{{ url_for('appt_respond', aid=a.id) }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn sm" name="action" value="accept">Accept</button> <button class="btn danger sm" name="action" value="reject">Decline</button></form>
+        {% elif a.status in ('accepted','completed') %}
+          <form method="post" action="{{ url_for('appt_notes', aid=a.id) }}" class="mt"><input type="hidden" name="_csrf" value="{{ csrf }}">
+            <div class="field"><label>Your recommendation</label><textarea name="notes" maxlength="3000">{{ a.expert_notes or '' }}</textarea></div>
+            <button class="btn sm" type="submit">Save</button> <button class="btn gold sm" name="complete" value="1">Save and mark completed</button></form>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% else %}<p class="muted">No expert has been asked yet.</p>{% endfor %}
+
+  {% if user.role == 'farmer' and c.status != 'closed' %}
+    <form method="post" action="{{ url_for('case_book', cid=c.id) }}" class="mt"><input type="hidden" name="_csrf" value="{{ csrf }}">
+      <h3>Ask an expert to look at this case</h3>
+      {% if experts %}
+      <div class="row"><div class="field"><label>Expert</label><select name="expert_id">{% for e in experts %}<option value="{{ e.id }}">{{ e.full_name }} ({{ e.specialty }})</option>{% endfor %}</select></div></div>
+      <div class="field"><label>Message</label><textarea name="message" placeholder="Anything the photo does not show: weather, spray history, how fast it is spreading."></textarea></div>
+      <button class="btn" type="submit">Send request</button>
+      {% else %}<div class="empty">No verified experts are available yet.</div>{% endif %}
+    </form>
+  {% endif %}
+</div>
+
+{% if user.role == 'farmer' %}
+<div class="panel"><h2>How did it turn out?</h2>
+  {% if c.status == 'closed' %}<p>Recorded: <b>{{ OUTCOMES[c.outcome] }}</b>. Thank you.</p>{% else %}
+  <form method="post" action="{{ url_for('case_outcome', cid=c.id) }}"><input type="hidden" name="_csrf" value="{{ csrf }}">
+    <div class="row"><div class="field"><select name="outcome">{% for k, v in OUTCOMES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div></div>
+    <button class="btn" type="submit">Close this case</button>
+    <p class="hint">Recording outcomes helps the admin see which problems are common. It does not blame any product.</p></form>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

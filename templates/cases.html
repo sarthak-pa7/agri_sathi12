@@ -1,0 +1,10 @@
+{% extends "app.html" %}
+{% block title %}My cases - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>My cases</h1><a class="btn gold" href="{{ url_for('case_new') }}">New case</a></div>
+<div class="panel">{% if cases %}<div class="tablewrap"><table>
+  <tr><th>Case ID</th><th>Crop</th><th>Opened</th><th>Status</th><th>Result</th></tr>
+  {% for c in cases %}<tr><td><a class="casecode" href="{{ url_for('case_detail', cid=c.id) }}">{{ c.case_code }}</a></td><td>{{ c.crop }}</td><td>{{ c.created_at|when }}</td>
+  <td><span class="badge">{{ c.status.replace('_',' ') }}</span></td><td>{{ OUTCOMES.get(c.outcome, '-') }}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">You have no cases yet.</div>{% endif %}</div>
+{% endblock %}

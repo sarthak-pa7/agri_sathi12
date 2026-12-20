@@ -1,0 +1,18 @@
+{% extends "app.html" %}
+{% block title %}Home - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Welcome, {{ user.full_name }}</h1></div>
+{% if not user.is_verified %}<div class="notice"><b>Waiting for admin verification.</b> Farmers cannot see you or send you requests until an admin approves your licence number ({{ prof.license_no }}).</div>{% endif %}
+<div class="grid3" style="margin-bottom:1.2rem">
+  <div class="stat"><b>{{ counts.pending }}</b><span>New requests</span></div>
+  <div class="stat leaf"><b>{{ counts.accepted }}</b><span>In progress</span></div>
+  <div class="stat water"><b>{{ counts.completed }}</b><span>Completed</span></div>
+</div>
+<div class="panel"><h2>Needs your attention</h2>
+{% if rows %}<div class="tablewrap"><table><tr><th>Case</th><th>Crop</th><th>Farmer</th><th>Status</th><th></th></tr>
+  {% for a in rows %}<tr><td><a class="casecode" href="{{ url_for('case_detail', cid=a.case_id) }}">{{ a.case_code }}</a></td><td>{{ a.crop }}</td><td>{{ a.farmer_name }}</td>
+  <td><span class="badge {{ 'ok' if a.status=='accepted' else 'warn' }}">{{ a.status }}</span></td>
+  <td>{% if a.status=='pending' %}<form class="inline" method="post" action="{{ url_for('appt_respond', aid=a.id) }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn sm" name="action" value="accept">Accept</button> <button class="btn danger sm" name="action" value="reject">Decline</button></form>
+  {% else %}<a href="{{ url_for('case_detail', cid=a.case_id) }}">Write recommendation</a>{% endif %}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No open requests. They show up here when a farmer asks you to review a case.</div>{% endif %}</div>
+{% endblock %}

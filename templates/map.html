@@ -1,0 +1,34 @@
+{% extends "app.html" %}
+{% block title %}Nearby map - AgriSathi{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Nearby experts and shops</h1>
+  <div><label for="f" class="small">Show</label><select id="f" style="width:auto"><option value="all">Everything</option><option value="expert">Experts only</option><option value="shop">Shops only</option></select></div></div>
+<div class="notice">Only verified businesses appear here. Shop stock changes daily, so call before you travel.</div>
+<div id="map" role="application" aria-label="Map of nearby experts and shops"></div>
+<div class="panel"><h2>Closest first</h2><div id="list" class="tablewrap"></div></div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map("map").setView([13.10, 77.59], 12);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+let me = null, places = [], layer = L.layerGroup().addTo(map);
+const km = (a, b, c, d) => { const r = x => x * Math.PI / 180, h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+const esc = s => (s || "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+function draw() {
+  const f = document.getElementById("f").value; layer.clearLayers();
+  let rows = places.filter(p => f === "all" || p.kind === f);
+  rows.forEach(p => p.d = me ? km(me[0], me[1], p.lat, p.lng) : null);
+  if (me) rows.sort((a, b) => a.d - b.d);
+  rows.forEach(p => L.marker([p.lat, p.lng]).addTo(layer).bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.sub)}<br>${esc(p.address)}<br>${esc(p.phone)}`));
+  document.getElementById("list").innerHTML = rows.length ? "<table><tr><th>Name</th><th>Type</th><th>Address</th><th>Phone</th><th>Distance</th><th></th></tr>" +
+    rows.map(p => `<tr><td><b>${esc(p.name)}</b> <span class="badge ok">Verified</span></td><td>${esc(p.sub)}</td><td>${esc(p.address)}</td><td>${esc(p.phone)}</td><td>${p.d == null ? "Allow location to see" : p.d.toFixed(1) + " km"}</td>
+    <td><a href="https://www.openstreetmap.org/directions?to=${p.lat},${p.lng}" target="_blank" rel="noopener">Directions</a></td></tr>`).join("") + "</table>"
+    : '<div class="empty">No verified places yet. Experts and shops appear here after an admin verifies them and they add their location.</div>';
+}
+fetch("{{ url_for('api_places') }}").then(r => r.json()).then(d => { places = d; draw(); if (d.length) map.fitBounds(d.map(p => [p.lat, p.lng]), {padding: [40, 40], maxZoom: 14}); });
+document.getElementById("f").onchange = draw;
+if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { me = [p.coords.latitude, p.coords.longitude]; L.circleMarker(me, {radius: 8, color: "#2F7A99", fillOpacity: .9}).addTo(map).bindPopup("You are here"); draw(); });
+</script>
+{% endblock %}

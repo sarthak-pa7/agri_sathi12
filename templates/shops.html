@@ -1,0 +1,16 @@
+{% extends "app.html" %}
+{% block title %}Shops - AgriSathi{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Shops and products</h1></div>
+<form class="panel" method="get"><div class="row">
+  <div class="field"><label for="s">Search products</label><input id="s" name="s" value="{{ s }}"></div>
+  <div class="field"><label for="cat">Category</label><select id="cat" name="cat"><option value="">All</option>{% for t in shop_types %}<option {{ 'selected' if t==cat }}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="field" style="align-self:end"><button class="btn" type="submit">Search</button></div></div></form>
+<div class="notice">Availability is entered by each shop and may be out of date. Call the shop to confirm before you go. Only verified shops are listed.</div>
+<div class="panel">{% if rows %}<div class="tablewrap"><table>
+  <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Shop</th></tr>
+  {% for p in rows %}<tr><td>{{ p.name }}</td><td>{{ p.category }}</td><td>{{ ('Rs %.0f' % p.price) if p.price is not none else '-' }}</td>
+  <td><span class="badge {{ 'ok' if p.in_stock else 'bad' }}">{{ 'Listed in stock' if p.in_stock else 'Out of stock' }}</span></td>
+  <td>{{ p.shop_name }}<br><span class="small muted">{{ p.address }} {{ p.phone }}</span></td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">No products match.</div>{% endif %}</div>
+{% endblock %}

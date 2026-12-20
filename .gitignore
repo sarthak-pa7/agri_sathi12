@@ -1,0 +1,5 @@
+.env
+agrisathi.db
+uploads/
+venv/
+__pycache__/

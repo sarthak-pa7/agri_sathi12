@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><i></i>AgriSathi</a>
+  <nav><a href="{{ url_for('login') }}">Log in</a><a href="{{ url_for('register') }}">Create account</a></nav>
+</header>
+{% include "_flash.html" %}
+{% block content %}{% endblock %}
+<footer class="site">AgriSathi, a BTech project. Advice shown here is preliminary and does not replace a qualified expert.</footer>
+{% endblock %}
